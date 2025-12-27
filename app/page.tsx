@@ -12,6 +12,9 @@ export default function Home() {
   const [networkId, setNetworkId] = useState<number | null>(null);
   const [balance, setBalance] = useState<string | null>(null);
   const [ensName, setEnsName] = useState<string | null>(null);
+  const [eth, setEth] = useState<any | null>(null);
+  const [defaultChain, setDefaultChain] = useState<string | null>(null);
+
 
   const walletConnect = async () => {
     if (typeof window !== "undefined" && (window as any).ethereum) {
@@ -24,6 +27,8 @@ export default function Home() {
         const accounts = await web3.eth.getAccounts();
         const chainId = await web3.eth.getChainId();
         const bal = await web3.eth.getBalance(accounts[0]);
+        const chain = await web3.eth.config.defaultChain;
+        setDefaultChain(chain || null);
 
         // Convert balance from Wei to ETH
         const ethBalance = web3.utils.fromWei(bal, "ether");
@@ -44,6 +49,7 @@ export default function Home() {
         setBalance(ethBalance);
         setEnsName(ens);
         setConnected(true);
+        setEth(web3.eth);
       } catch (error) {
         console.error(error);
       }
@@ -93,6 +99,13 @@ export default function Home() {
                   <span>Network</span>
                   <span className="text-sm text-muted-foreground">
                     {networkId || "Unknown"}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <span>Default Chain</span>
+                  <span className="text-sm text-muted-foreground">
+                    {defaultChain || "Unknown"}
                   </span>
                 </div>
                 <Separator />
